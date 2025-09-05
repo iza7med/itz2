@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>008 Oversize — المتجر</title>
+  <style>
+    :root{
+      --bg:#f4f5f7; --card:#fff; --primary:#111; --muted:#666;
+      --accent:#111;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Tahoma, Arial, sans-serif; background:var(--bg); color:var(--primary);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    header{
+      background:var(--primary); color:#fff; padding:14px 18px; position:sticky; top:0; z-index:50;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{font-weight:800; letter-spacing:2px;}
+    nav a{color:#fff; text-decoration:none; margin-left:12px; font-weight:600; font-size:14px;}
+    .container{max-width:1100px; margin:24px auto; padding:0 16px;}
+    .hero{
+      background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.15)), url('https://picsum.photos/1200/600?grayscale') center/cover;
+      color:#fff; border-radius:12px; padding:70px 22px; text-align:right;
+    }
+    .hero h1{margin:0 0 8px; font-size:36px;}
+    .hero p{margin:0 0 14px; color:rgba(255,255,255,0.9)}
+    .btn{display:inline-block;background:#fff;color:#111;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+    /* products grid */
+    .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:22px;}
+    .card{background:var(--card); border-radius:12px; padding:14px; box-shadow:0 6px 18px rgba(16,24,40,0.06); display:flex; flex-direction:column; justify-content:space-between;}
+    .card img{width:100%; height:260px; object-fit:cover; border-radius:8px;}
+    .card h3{margin:12px 0 6px; font-size:18px;}
+    .card p{margin:0 0 8px; color:var(--muted); font-size:14px}
+    .price{font-weight:800; margin-bottom:8px}
+    .controls{display:flex; gap:8px; align-items:center}
+    .control-btn{flex:1; padding:8px 10px; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer}
+    .small-btn{background:transparent; color:var(--accent); border:1px solid var(--accent); padding:8px 10px; border-radius:8px; cursor:pointer}
+    /* cart drawer */
+    .cart-btn{background:#fff;color:var(--primary); padding:8px 12px; border-radius:10px; font-weight:700; display:inline-flex; align-items:center; gap:8px; cursor:pointer}
+    .drawer{position:fixed; right:20px; bottom:20px; z-index:80}
+    .cart-drawer{position:fixed; top:0; left:0; right:0; bottom:0; display:none; align-items:flex-end; justify-content:flex-start}
+    .cart-drawer.open{display:flex}
+    .cart-backdrop{position:absolute; inset:0; background:rgba(0,0,0,0.35)}
+    .cart-panel{position:relative; width:420px; max-width:95%; margin-left:auto; background:#fff; height:100%; box-shadow:-20px 0 40px rgba(2,6,23,0.2); padding:18px; overflow:auto; display:flex; flex-direction:column; gap:12px}
+    .cart-item{display:flex; gap:10px; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px}
+    .cart-item img{width:72px; height:72px; object-fit:cover; border-radius:8px}
+    .cart-footer{margin-top:auto}
+    .muted{color:var(--muted)}
+    /* checkout */
+    .form-row{display:flex; gap:10px; flex-wrap:wrap}
+    label{display:block; font-size:13px; margin-bottom:6px}
+    input[type="text"], input[type="tel"], textarea, select{
+      width:100%; padding:10px; border-radius:8px; border:1px solid #e6e6e6; font-size:14px;
+    }
+    textarea{min-height:100px;}
+    .checkout-actions{display:flex; gap:8px; margin-top:8px}
+    .note{font-size:13px; color:var(--muted)}
+    footer{margin-top:40px; padding:20px 0; text-align:center; color:var(--muted)}
+    /* responsive tweaks */
+    @media (max-width:700px){
+      .card img{height:200px}
+      .hero{padding:40px 12px}
+      header{padding:12px}
+      .cart-panel{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <div class="brand">008</div>
+      <div class="muted" style="font-size:13px">Oversize</div>
+    </div>
+    <nav>
+      <a href="#home">الرئيسية</a>
+      <a href="#products">المنتجات</a>
+      <a href="#about">عنّا</a>
+      <a href="#contact">تواصل</a>
+      <button id="openCart" class="cart-btn" title="سلة التسوق">سلة (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <h1>كولكشن Oversize — 008</h1>
+      <p>سويت شيرت + سويت بانس + كاب. تحكم كامل في المنتجات والأسعار من داخل الكود. تجربة دفع Vodafone Cash / InstaPay (إدخال رقم التحويل يدويًا).</p>
+      <a class="btn" href="#products">تسوق الآن</a>
+    </section>
+
+    <section id="products" class="section">
+      <h2 style="text-align:right; margin-top:24px">منتجاتنا</h2>
+      <div class="grid" id="productsGrid">
+        <!-- Products: edit directly here - image, title, price, id -->
+        <div class="card" data-id="suit-grey" data-title="Oversize Suit — Grey 008" data-price="899">
+          <img src="https://picsum.photos/seed/suit1/800/600" alt="">
+          <div>
+            <h3>سويت شيرت + بنطلون (رمادي) — 008</h3>
+            <p class="muted">خامة قطنيّة ثقيلة، تطريز أبيض 008 مع تاج صغير.</p>
+            <div class="price">EGP <span>899</span></div>
+          </div>
+          <div style="margin-top:10px" class="controls">
+            <button class="small-btn" onclick="location.hash='#contact'">سؤال؟</button>
+            <button class="control-btn" onclick="addToCartFromCard(this)">أضف إلى السلة</button>
+          </div>
+        </div>
+
+        <div class="card" data-id="suit-black" data-title="Oversize Suit — Black 008" data-price="949">
+          <img src="https://picsum.photos/seed/suit2/800/600" alt="">
+          <div>
+            <h3>سويت شيرت + بنطلون (أسود) — 008</h3>
+            <p class="muted">ستايل ستريت واير عصري مع تفاصيل مطرّزة.</p>
+            <div class="price">EGP <span>949</span></div>
+          </div>
+          <div style="margin-top:10px" class="controls">
+            <button class="small-btn" onclick="location.hash='#contact'">سؤال؟</button>
+            <button class="control-btn" onclick="addToCartFromCard(this)">أضف إلى السلة</button>
+          </div>
+        </div>
+
+        <div class="card" data-id="cap-008" data-title="008 Crown Cap" data-price="249">
+          <img src="https://picsum.photos/seed/cap1/800/600" alt="">
+          <div>
+            <h3>كاب 008 (تطريز أبيض)</h3>
+            <p class="muted">كاب بجودة عالية يكمل اللوك.</p>
+            <div class="price">EGP <span>249</span></div>
+          </div>
+          <div style="margin-top:10px" class="controls">
+            <button class="small-btn" onclick="location.hash='#contact'">سؤال؟</button>
+            <button class="control-btn" onclick="addToCartFromCard(this)">أضف إلى السلة</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="about" class="section about">
+      <h2 style="text-align:right">عن 008 Oversize</h2>
+      <p style="text-align:right" class="muted">براند محلي يقدّم تصاميم Oversize خاماته مريحة وتشطيبه نظيف. تواصل معنا للطلبات بالجملة والتعاونات.</p>
+    </section>
+
+    <section id="contact" class="section contact">
+      <h2 style="text-align:right">تواصل معنا</h2>
+      <p class="muted" style="text-align:right">واتساب: <strong>01029481707</strong></p>
+      <p class="muted" style="text-align:right">ابعتلنا على واتساب الطلب أو استفسار، وهنرد عليك.</p>
+      <p style="text-align:right; margin-top:8px"><a class="btn" href="https://wa.me/201029481707" target="_blank" rel="noopener">راسلنا على واتساب</a></p>
+    </section>
+
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="drawer">
+    <div id="cartDrawer" class="cart-drawer" aria-hidden="true">
+      <div class="cart-backdrop" onclick="toggleCart(false)"></div>
+      <aside class="cart-panel" role="dialog" aria-label="سلة التسوق">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0">سلة التسوق</h3>
+          <button onclick="toggleCart(false)" class="small-btn">إغلاق</button>
+        </div>
+        <div id="cartItems" style="margin-top:12px"></div>
+
+        <div class="cart-footer">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <div class="muted">المجموع</div>
+            <div style="font-weight:800">EGP <span id="cartTotal">0</span></div>
+          </div>
+
+          <div style="margin-top:16px">
+            <button class="control-btn" onclick="location.hash='#checkout'; toggleCart(false)">إتمام الطلب</button>
+            <button class="small-btn" style="margin-top:8px" onclick="clearCart()">إفراغ السلة</button>
+          </div>
+
+          <div style="margin-top:10px" class="note muted">
+            عند الضغط على إتمام الطلب هتتفتح صفحة الدفع (نموذج). بعد تعبئة البيانات زرار "أرسل الطلب" هيفتح واتساب لإرسال الطلب لرقمنا مع كل التفاصيل (Vodafone Cash / InstaPay).
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Checkout section (on same page) -->
+  <div id="checkoutSection" style="max-width:900px; margin:30px auto; padding:0 16px; display:none;">
+    <div class="card" style="padding:18px;">
+      <h2 style="margin-top:0; text-align:right">نموذج إتمام الطلب</h2>
+      <div style="text-align:right" class="muted">اكتب بياناتك بدقة. بعد الضغط على "أرسل الطلب" هيفتح واتساب لإرسال رسالة لرقم البائع.</div>
+
+      <form id="checkoutForm" style="margin-top:12px">
+        <div class="form-row">
+          <div style="flex:1 1 320px">
+            <label>الاسم الكامل</label>
+            <input type="text" id="custName" required placeholder="اسمك">
+          </div>
+          <div style="flex:1 1 220px">
+            <label>رقم الموبايل</label>
+            <input type="tel" id="custPhone" required placeholder="010...">
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>العنوان / مدينة</label>
+          <input type="text" id="custAddress" placeholder="مثال: القاهرة - المعادي">
+        </div>
+
+        <div style="margin-top:10px">
+          <label>طريقة الدفع</label>
+          <select id="paymentMethod">
+            <option value="Vodafone Cash">Vodafone Cash</option>
+            <option value="InstaPay">InstaPay</option>
+            <option value="Cash on Delivery">الدفع عند الاستلام</option>
+          </select>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>رقم أو رمز التحويل (لو دفعت محلياً)</label>
+          <input type="text" id="transactionRef" placeholder="رقم العملية أو رمز التحويل">
+        </div>
+
+        <div style="margin-top:10px">
+          <label>ملاحظات إضافية</label>
+          <textarea id="notes" placeholder="ملاحظة أو طلب خاص"></textarea>
+        </div>
+
+        <div class="checkout-actions" style="margin-top:12px">
+          <button type="button" class="control-btn" onclick="placeOrder()">أرسل الطلب</button>
+          <button type="button" class="small-btn" onclick="saveDraft()">حفظ كمسودة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      008 Oversize — © <span id="year"></span> — جميع الحقوق محفوظة. — واتساب: <strong>01029481707</strong>
+    </div>
+  </footer>
+
+<script>
+  // Basic cart implementation using localStorage
+  const SELLER_WHATSAPP = '201029481707'; // number with country code for wa.me (Egypt +20)
+  const cartKey = '008_cart_v1';
+
+  function loadCart(){
+    try{
+      return JSON.parse(localStorage.getItem(cartKey) || '[]');
+    }catch(e){ return [];}
+  }
+  function saveCart(c){ localStorage.setItem(cartKey, JSON.stringify(c)); updateCartUI(); }
+
+  function addToCartFromCard(button){
+    const card = button.closest('.card');
+    const id = card.dataset.id;
+    const title = card.dataset.title || card.querySelector('h3').innerText;
+    const price = parseFloat(card.dataset.price || card.querySelector('.price span').innerText);
+    addToCart({id, title, price, qty:1, img: card.querySelector('img').src});
+  }
+
+  function addToCart(item){
+    const c = loadCart();
+    const idx = c.findIndex(x => x.id === item.id);
+    if(idx > -1){ c[idx].qty += 1; }
+    else { c.push(item); }
+    saveCart(c);
+    flashCart('تم إضافة المنتج إلى السلة');
+  }
+
+  function updateCartUI(){
+    const c = loadCart();
+    document.getElementById('cartCount').innerText = c.reduce((s,i)=>s+i.qty,0);
+    const container = document.getElementById('cartItems');
+    container.innerHTML = '';
+    let total = 0;
+    if(c.length === 0){
+      container.innerHTML = '<div class="muted" style="padding:12px">السلة فارغة.</div>';
+    } else {
+      c.forEach(it=>{
+        total += it.price * it.qty;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${it.img}" alt="">
+          <div style="flex:1">
+            <div style="font-weight:700">${it.title}</div>
+            <div class="muted">${it.qty} × EGP ${it.price}</div>
+            <div style="margin-top:6px; display:flex; gap:6px">
+              <button class="small-btn" onclick="changeQty('${it.id}', -1)">-</button>
+              <button class="small-btn" onclick="changeQty('${it.id}', 1)">+</button>
+              <button class="small-btn" onclick="removeItem('${it.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+    document.getElementById('cartTotal').innerText = Math.round(total);
+  }
+
+  function changeQty(id, delta){
+    const c = loadCart();
+    const idx = c.findIndex(x=>x.id===id);
+    if(idx>-1){
+      c[idx].qty = Math.max(1, c[idx].qty + delta);
+      saveCart(c);
+    }
+  }
+  function removeItem(id){
+    const c = loadCart().filter(x=>x.id!==id);
+    saveCart(c);
+  }
+  function clearCart(){
+    localStorage.removeItem(cartKey);
+    updateCartUI();
+  }
+
+  function toggleCart(open){
+    const drawer = document.getElementById('cartDrawer');
+    if(open === undefined) open = !drawer.classList.contains('open');
+    if(open){
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden','false');
+    } else {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden','true');
+    }
+  }
+
+  document.getElementById('openCart').addEventListener('click', ()=> toggleCart(true));
+  window.addEventListener('load', ()=> {
+    updateCartUI();
+    document.getElementById('year').innerText = new Date().getFullYear();
+    // show checkout section when hash matches
+    if(location.hash === '#checkout') showCheckout();
+    window.addEventListener('hashchange', ()=> {
+      if(location.hash === '#checkout') showCheckout();
+      else hideCheckout();
+    });
+  });
+
+  function flashCart(msg){
+    // small quick feedback
+    const prev = document.createElement('div');
+    prev.innerText = msg;
+    prev.style.position = 'fixed'; prev.style.left='50%'; prev.style.transform='translateX(-50%)';
+    prev.style.bottom='24px'; prev.style.background='rgba(0,0,0,0.8)'; prev.style.color='#fff';
+    prev.style.padding='8px 12px'; prev.style.borderRadius='8px'; prev.style.zIndex=9999;
+    document.body.appendChild(prev);
+    setTimeout(()=> prev.remove(), 1500);
+    updateCartUI();
+  }
+
+  function showCheckout(){
+    document.getElementById('checkoutSection').style.display = 'block';
+    // fill phone if present in saved draft
+    const draft = JSON.parse(localStorage.getItem('008_checkout_draft' ) || '{}');
+    if(draft.custName) document.getElementById('custName').value = draft.custName;
+    if(draft.custPhone) document.getElementById('custPhone').value = draft.custPhone;
+    if(draft.custAddress) document.getElementById('custAddress').value = draft.custAddress;
+    if(draft.paymentMethod) document.getElementById('paymentMethod').value = draft.paymentMethod;
+    if(draft.transactionRef) document.getElementById('transactionRef').value = draft.transactionRef;
+    if(draft.notes) document.getElementById('notes').value = draft.notes;
+    window.scrollTo({top: document.getElementById('checkoutSection').offsetTop - 20, behavior:'smooth'});
+  }
+  function hideCheckout(){ document.getElementById('checkoutSection').style.display = 'none'; }
+
+  function saveDraft(){
+    const draft = {
+      custName: document.getElementById('custName').value,
+      custPhone: document.getElementById('custPhone').value,
+      custAddress: document.getElementById('custAddress').value,
+      paymentMethod: document.getElementById('paymentMethod').value,
+      transactionRef: document.getElementById('transactionRef').value,
+      notes: document.getElementById('notes').value
+    };
+    localStorage.setItem('008_checkout_draft', JSON.stringify(draft));
+    flashCart('تم حفظ المسودة');
+  }
+
+  function placeOrder(){
+    const c = loadCart();
+    if(c.length === 0){ alert('السلة فارغة. أضف منتجات أولاً.'); return; }
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    if(!name || !phone){ alert('مطلوب: الاسم ورقم الموبايل'); return; }
+    const address = document.getElementById('custAddress').value.trim();
+    const paymentMethod = document.getElementById('paymentMethod').value;
+    const tx = document.getElementById('transactionRef').value.trim();
+    const notes = document.getElementById('notes').value.trim();
+
+    // build order summary
+    let total = 0;
+    let itemsText = c.map(i => {
+      total += i.price * i.qty;
+      return `- ${i.title}  x${i.qty}  EGP ${i.price * i.qty}`;
+    }).join('\\n');
+
+    const message = [
+      'طلب جديد من موقع 008 Oversize',
+      `الاسم: ${name}`,
+      `التليفون: ${phone}`,
+      address ? `العنوان: ${address}` : '',
+      '',
+      'المنتجات:',
+      itemsText,
+      '',
+      `المجموع: EGP ${Math.round(total)}`,
+      `طريقة الدفع: ${paymentMethod}`,
+      tx ? `رمز/رقم التحويل: ${tx}` : '',
+      notes ? `ملاحظات: ${notes}` : '',
+      '',
+      'ممكن تتواصل معايا على الرقم ده لو في حاجة.'
+    ].filter(Boolean).join('%0A'); // encode newlines
+
+    // open WhatsApp to seller
+    const waLink = `https://wa.me/${SELLER_WHATSAPP}?text=${message}`;
+    // clear cart? we'll keep it but save order info to localStorage as lastOrder
+    localStorage.setItem('008_last_order', JSON.stringify({name, phone, address, items:c, total:Math.round(total), paymentMethod, tx, notes, createdAt: Date.now()}));
+    // redirect to WhatsApp in new tab
+    window.open(waLink, '_blank');
+    flashCart('جارٍ فتح واتساب لإرسال الطلب...');
+  }
+</script>
+
+</body>
+</html>
